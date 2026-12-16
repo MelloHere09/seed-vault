@@ -38,12 +38,12 @@ export const PROJECTS = [
   {
     id: 'SV-004',
     name: 'Spec-to-Test Kit',
-    status: 'In progress',
+    status: 'Sealed',
     stack: ['Python', 'pytest', 'Hypothesis', 'Docker'],
-    what: 'A new feature for a real open-source Python library, written the way a hard coding task is written: a precise spec, hidden tests and a reference solution.',
-    test: 'Every sentence of the spec maps to a test in a requirements grid. Deliberately broken solutions show the tests reject wrong answers, and repeated runs show they never flake.',
-    stats: null,
-    repo: null,
+    what: 'A new feature for a real open-source Python library (humanize): Indian lakh and crore number formatting, written the way a hard coding task is written, with a precise spec, hidden tests and a reference solution.',
+    test: 'Every spec requirement maps to tests in a grid. 17 believable wrong solutions must each fail, and do. Repeat runs exposed two flakiness bugs in my own kit, a stale Hypothesis database and stale Python bytecode, and both are fixed.',
+    stats: [['Hidden tests', '97'], ['Wrong solutions rejected', '17/17'], ['Repeat runs', '10/10']],
+    repo: 'https://github.com/MelloHere09/spec-to-test-kit',
     demo: null,
   },
 ];

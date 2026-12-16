@@ -191,6 +191,7 @@ footer { margin-top: 60px; font-size: 10px; color: rgba(154, 168, 181, 0.6); tex
   .scene { padding: 100px 18px 90px; }
   .hud { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ---------- projects on the glowing cases (desktop, 3D on) ---------- */
