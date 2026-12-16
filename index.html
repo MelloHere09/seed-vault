@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gaurav Gusain · Seed Vault</title>
+  <meta name="claude:search" content="A scroll-through 3D portfolio set in an Arctic seed vault at night, with a snowfield, aurora, a glowing vault entrance with a truss bridge, a tunnel lit by golden-angle spirals and a hall of gold-lit seed-box shelves. Each project sits in its own glowing case with its test and mutation-testing numbers. Built with Three.js; a 3D personal portfolio site.">
+  <meta name="description" content="Gaurav Gusain writes tests and grading rubrics that decide which code survives. Test design, mutation testing and AI evaluation.">
+  <meta property="og:title" content="Gaurav Gusain · Seed Vault">
+  <meta property="og:description" content="Nothing goes in unverified. Test design, grading rubrics and AI code evaluation.">
+  <meta name="theme-color" content="#05080e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305080e'/%3E%3Cpath d='M16 5 27 26H5z' fill='none' stroke='%239ff3ff' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="vault" aria-hidden="true"></canvas>
+
+  <div id="loader" role="status">
+    <div class="loader-mark"></div>
+    <p class="mono">Opening the vault<span class="dots"></span></p>
+  </div>
+
+  <header class="top">
+    <a class="brand mono" href="#top">GG<span>·</span>SEED VAULT</a>
+    <nav class="mono" aria-label="Sections">
+      <a href="#method">Method</a>
+      <a href="#sv-001">Vault</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <aside class="hud mono" aria-hidden="true">
+    <div><span class="hud-k">DEPTH</span> <span id="hud-depth">0</span> m</div>
+    <div><span class="hud-k">TEMP</span> <span id="hud-temp">−14</span> °C</div>
+    <div><span class="hud-k">SECTION</span> <span id="hud-section">Entrance</span></div>
+  </aside>
+
+  <ol class="rail" aria-hidden="true" id="rail"></ol>
+
+  <main>
+    <section class="scene" id="top" data-name="Entrance">
+      <div class="panel hero">
+        <p class="eyebrow mono">Portfolio of Gaurav Gusain · Test design &amp; AI evaluation</p>
+        <h1>Nothing goes in <em>unverified.</em></h1>
+        <p class="lead">I write the tests and grading rubrics that decide which code survives: specs precise enough to test, tests that catch broken code, and rubrics that two reviewers apply the same way.</p>
+        <div class="actions">
+          <a class="btn primary" href="#method">Enter the vault</a>
+          <a class="btn" href="https://github.com/MelloHere09" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/gaurav-gusain-037122279" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <p class="scroll-cue mono">Scroll to approach</p>
+    </section>
+
+    <section class="scene" id="rule" data-name="The rule">
+      <div class="panel">
+        <p class="eyebrow mono">78° N · The rule of the vault</p>
+        <h2>A seed vault doesn't store hope. It stores what has been <em>checked.</em></h2>
+        <p>Every sample that goes into a seed vault is counted, tested and sealed before it reaches a shelf at −18 °C. I hold code to the same rule: if a behaviour isn't pinned down by a test, it isn't in the vault.</p>
+      </div>
+    </section>
+
+    <section class="scene" id="method" data-name="Method">
+      <div class="panel wide">
+        <p class="eyebrow mono">Method · Three checks before anything is sealed</p>
+        <ol class="method">
+          <li>
+            <span class="num mono">01</span>
+            <h3>Spec it precisely</h3>
+            <p>Every sentence of a requirement maps to at least one test. If a sentence can't be tested, it gets rewritten, not skipped. No "may", no "can".</p>
+          </li>
+          <li>
+            <span class="num mono">02</span>
+            <h3>Break it on purpose</h3>
+            <p>I make deliberately wrong versions of the code (mutants) and keep adding tests until every one of them fails.</p>
+          </li>
+          <li>
+            <span class="num mono">03</span>
+            <h3>Grade twice, get one answer</h3>
+            <p>Rubrics built from observable criteria, so two reviewers score the same submission the same way.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="scene" id="tunnel" data-name="The tunnel">
+      <div class="panel">
+        <p class="eyebrow mono">The tunnel · The golden angle</p>
+        <h2>Every light in here follows <em>one rule.</em></h2>
+        <p class="formula mono">θ(n) = n × 137.508°</p>
+        <p>Each light sits 137.508° further around the wall than the one before: the golden angle, the same rule a sunflower uses to pack its seeds. One rule, applied exactly, and no two lights ever line up. That's the kind of spec I write: precise enough that there's only one right answer.</p>
+        <p>At the end of the tunnel, each project is sealed in its own case.</p>
+      </div>
+    </section>
+
+    <div id="projects"></div>
+
+    <section class="scene" id="about" data-name="About">
+      <div class="panel">
+        <p class="eyebrow mono">Before code · 84M views</p>
+        <h2>I learned to find the exact frame where things <em>break.</em></h2>
+        <p>Before testing code I edited YouTube videos and ran paid ads. Those videos have passed 84 million views, and there one frame or one number decides whether something works. That habit of finding the precise point of failure is what I now point at software.</p>
+        <ul class="tags mono" id="tools"></ul>
+      </div>
+    </section>
+
+    <section class="scene" id="contact" data-name="Contact">
+      <div class="panel">
+        <p class="eyebrow mono">Sealed · Open to work</p>
+        <h2>Need tests that catch what others <em>miss?</em></h2>
+        <p>I'm open to test-writing, rubric design and AI code evaluation work.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://www.linkedin.com/in/gaurav-gusain-037122279" target="_blank" rel="noopener">Message me on LinkedIn</a>
+          <a class="btn" href="https://github.com/MelloHere09" target="_blank" rel="noopener">See the code</a>
+        </div>
+      </div>
+      <footer class="mono">© 2026 Gaurav Gusain · Built with Three.js · The scene is procedural: no images, no models.</footer>
+    </section>
+  </main>
+
+  <noscript><style>#loader{display:none}</style></noscript>
+  <script>
+    // Safety net: if the module code never runs (opened from a file, blocked script,
+    // old browser), drop the loader and show the page without the 3D scene.
+    setTimeout(function () {
+      var l = document.getElementById('loader');
+      if (l && !l.classList.contains('gone')) { document.body.classList.add('flat'); l.remove(); }
+    }, location.protocol === 'file:' ? 300 : 8000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
