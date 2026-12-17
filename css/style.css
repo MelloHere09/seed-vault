@@ -22,6 +22,7 @@ body {
 }
 .mono { font-family: var(--mono); letter-spacing: 0.04em; }
 a { color: inherit; }
+.panel p a { color: var(--glow); text-decoration-color: rgba(159, 243, 255, 0.4); text-underline-offset: 3px; }
 
 #vault { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
 
@@ -236,3 +237,8 @@ body.pick { cursor: pointer; }
 .case-label b { font-weight: 400; color: var(--muted); max-width: 0; overflow: hidden; transition: max-width 0.3s; }
 .case-label:hover, .case-label:focus-visible { border-color: var(--glow); background: rgba(8, 30, 40, 0.9); outline: none; }
 .case-label:hover b, .case-label:focus-visible b { max-width: 260px; color: var(--ink); }
+.yt-label { text-decoration: none; border-color: rgba(220, 228, 240, 0.55); box-shadow: 0 0 18px rgba(220, 228, 240, 0.22); }
+.yt-label span { color: #e9eef5; }
+.yt-label:hover, .yt-label:focus-visible { border-color: #f2f5f9; background: rgba(24, 28, 34, 0.9); }
+/* on phones the panel covers the back wall, so the plaque's label would sit on the text */
+body:not(.cased) .yt-label { display: none; }

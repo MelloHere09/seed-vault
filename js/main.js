@@ -107,6 +107,12 @@ labels.innerHTML = PROJECTS.map((p, i) =>
   `<button class="case-label mono" data-i="${i}" aria-label="Open ${esc(p.id)}: ${esc(p.name)}"><span>${esc(p.id)}</span><b>${esc(p.name)}</b></button>`).join('');
 document.body.append(labels);
 const labelEls = [...labels.children];
+// the Silver Play Button on the back wall gets a label too; it opens the channel
+const ytLabel = document.createElement('a');
+ytLabel.className = 'case-label yt-label mono';
+ytLabel.target = '_blank'; ytLabel.rel = 'noopener';
+labels.append(ytLabel);
+let youtube = null;
 const openCase = i => sections[FIRST_PROJECT + i].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
 labels.addEventListener('click', e => { const b = e.target.closest('button'); if (b) openCase(+b.dataset.i); });
 const FIRST_PROJECT = sections.findIndex(s => s.classList.contains('project'));
@@ -118,11 +124,18 @@ function placeLabels(vault, p, first) {
   labels.style.opacity = op.toFixed(3);
   labels.classList.toggle('on', op > 0.5);
   if (op <= 0.01) return;
+  // at the About stop the camera faces the plaque and the cases sit below the frame
+  const atAbout = 1 - smooth(0.2, 0.55, Math.abs(p - (first + PROJECTS.length)));
   labelEls.forEach((el, i) => {
+    el.style.opacity = (1 - atAbout).toFixed(3);
+    el.style.pointerEvents = atAbout > 0.5 ? 'none' : '';
     const at = vault.caseLabelAt(i);
     el.style.visibility = at ? '' : 'hidden';
     if (at) el.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -100%)`;
   });
+  const at = vault.plaqueLabelAt();
+  ytLabel.style.visibility = at ? '' : 'hidden';
+  if (at) ytLabel.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, -100%)`;
 }
 
 // the page's sections sit on top of the 3D view, so clicks are tested here, outside the panels
@@ -132,15 +145,19 @@ function wirePicking(vault) {
     if (!passThrough(e.target)) return;
     const i = vault.pickCase(e.clientX, e.clientY);
     if (i >= 0) openCase(i);
+    else if (vault.pickPlaque(e.clientX, e.clientY)) open(youtube.url, '_blank', 'noopener');
   });
   let queued = null;
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (!queued) requestAnimationFrame(() => {
       const ev = queued; queued = null;
-      const i = passThrough(ev.target) ? vault.pickCase(ev.clientX, ev.clientY) : -1;
+      const free = passThrough(ev.target);
+      const i = free ? vault.pickCase(ev.clientX, ev.clientY) : -1;
+      const onPlaque = free && i < 0 && vault.pickPlaque(ev.clientX, ev.clientY);
       vault.setHover(i);
-      document.body.classList.toggle('pick', i >= 0);
+      vault.setPlaqueHover(onPlaque || ev.target === ytLabel || ytLabel.contains(ev.target));
+      document.body.classList.toggle('pick', i >= 0 || onPlaque);
     });
     queued = e;
   }, { passive: true });
@@ -159,7 +176,11 @@ if (jump !== null) { history.scrollRestoration = 'manual'; scrollTo(0, tops[jump
 
 try {
   if (params.has('flat')) throw new Error('flat mode asked for');
-  const { startVault, STOP_COUNT, FIRST_CASE_STOP } = await import('./vault.js');
+  const { startVault, STOP_COUNT, FIRST_CASE_STOP, YOUTUBE } = await import('./vault.js');
+  youtube = YOUTUBE;
+  ytLabel.href = YOUTUBE.url;
+  ytLabel.setAttribute('aria-label', `Open my YouTube channel, ${YOUTUBE.name}`);
+  ytLabel.innerHTML = `<span>▶ ${esc(YOUTUBE.name)}</span><b>${esc(YOUTUBE.subs)} subscribers · Silver Creator Award</b>`;
   if (STOP_COUNT !== sections.length) console.warn(`vault has ${STOP_COUNT} camera stops for ${sections.length} sections`);
   const vault = startVault(document.getElementById('vault'), { reducedMotion });
   vault.setProgress(jump ?? progress(), true);

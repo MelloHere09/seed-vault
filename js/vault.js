@@ -13,6 +13,8 @@ const PORTAL_DEPTH = 20;                  // the concrete wedge, z 0 → -20
 const TUNNEL = { r: 2.6, y: 1.7, z0: -PORTAL_DEPTH, z1: -64 };
 const HALL = { x: 13.5, h: 8.5, z0: -64, z1: -104 };
 const PLINTH_Z = -99.5;
+const PLAQUE = { w: 1.6, h: 2.0 };
+export const YOUTUBE = { url: 'https://www.youtube.com/@gauravhere01', name: 'Gaurav Here !', subs: '131K' };
 const CASE = { w: 2.2, h: 1.5, d: 1.2, y: 1.55, gap: 2.7 };
 export const CASE_COUNT = 4;
 const caseX = i => (i - (CASE_COUNT - 1) / 2) * CASE.gap;
@@ -27,7 +29,7 @@ const STOPS = [
   [[0, 1.7, -23], [0, 1.9, -62]],            // method: inside, at the mouth of the tunnel
   [[0, 1.45, -46], [0, 2.4, -84]],           // the tunnel: golden-angle lights
   caseStop(0), caseStop(1), caseStop(2), caseStop(3),
-  [[0, 6.6, -66], [0, 1.4, -100]],           // about: over the gold racks
+  [[0.4, 4.4, -95.5], [-2.3, 4.6, -104]],    // about: face to face with the Silver Play Button
   [[-2.6, 2.7, PLINTH_Z + 19.5], [-6, 2.0, PLINTH_Z]], // contact: every case, right of the text: every case at once
 ];
 export const STOP_COUNT = STOPS.length;
@@ -36,6 +38,76 @@ export const FIRST_CASE_STOP = 4;
 // ---------- small helpers ----------
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const PLAQUE_VERT = /* glsl */`
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const PLAQUE_FRAG = /* glsl */`
+uniform sampler2D uMap;
+uniform float uTime, uHover;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(uMap, vUv).rgb;
+  float silver = smoothstep(0.3, 0.6, dot(c, vec3(0.333)));
+  // a bright band sweeps diagonally across the silver every 14 seconds
+  float band = vUv.x + vUv.y * 0.6 - (mod(uTime * 0.18, 2.6) - 0.5);
+  float sheen = exp(-band * band * 70.0);
+  vec3 col = c * (0.5 + 0.12 * uHover) + silver * sheen * vec3(0.75, 0.8, 0.9) * (0.7 + 0.5 * uHover);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+// The plaque, painted on a canvas: black shadow-box frame, brushed silver plate,
+// a raised play button, and the engraved channel name.
+function plaqueTexture() {
+  const W = 640, H = 800;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#0b0c0f'; g.fillRect(0, 0, W, H);
+  const m = 44;
+  const plate = g.createLinearGradient(m, m, W - m, H - m);
+  plate.addColorStop(0, '#eef1f4'); plate.addColorStop(0.35, '#b3b9c0');
+  plate.addColorStop(0.6, '#e4e8ec'); plate.addColorStop(1, '#9aa1a9');
+  g.fillStyle = plate; g.fillRect(m, m, W - 2 * m, H - 2 * m);
+  const r = rng(77); // brushed metal: faint horizontal strokes
+  for (let y = m; y < H - m; y += 2) {
+    g.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '60,66,74'},${(0.03 + r() * 0.06).toFixed(3)})`;
+    g.fillRect(m, y, W - 2 * m, 1);
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2; g.strokeRect(m + 1, m + 1, W - 2 * m - 2, H - 2 * m - 2);
+  // the raised button
+  const bw = 340, bh = 238, bx = (W - bw) / 2, by = 196, br = 64;
+  const rounded = (x, y, w, h, rad) => { g.beginPath(); g.roundRect(x, y, w, h, rad); };
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 26; g.shadowOffsetY = 12;
+  const btn = g.createLinearGradient(0, by, 0, by + bh);
+  btn.addColorStop(0, '#fbfcfd'); btn.addColorStop(0.5, '#cdd2d8'); btn.addColorStop(1, '#a9afb6');
+  g.fillStyle = btn; rounded(bx, by, bw, bh, br); g.fill();
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 3; rounded(bx + 2, by + 2, bw - 4, bh - 4, br - 2); g.stroke();
+  // the play triangle, recessed
+  const cx = W / 2 + 8, cy = by + bh / 2;
+  const tri = g.createLinearGradient(cx - 50, cy - 70, cx + 60, cy + 70);
+  tri.addColorStop(0, '#7f868e'); tri.addColorStop(1, '#c3c8ce');
+  g.fillStyle = tri;
+  g.beginPath(); g.moveTo(cx - 46, cy - 68); g.lineTo(cx - 46, cy + 68); g.lineTo(cx + 74, cy); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(40,44,50,0.5)'; g.lineWidth = 2; g.stroke();
+  // engraved text: dark letters with a light edge under them
+  const engrave = (text, y, size, weight, spacing) => {
+    g.font = `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`;
+    g.letterSpacing = spacing;
+    g.textAlign = 'center';
+    g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillText(text, W / 2, y + 1.5);
+    g.fillStyle = '#30353b'; g.fillText(text, W / 2, y);
+  };
+  engrave('PRESENTED TO', 560, 17, 500, '6px');
+  engrave('GAURAV HERE !', 612, 40, 700, '3px');
+  engrave('FOR PASSING 100,000 SUBSCRIBERS', 664, 16, 500, '3px');
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 function hash2(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
 function vnoise(x, y) {
@@ -395,6 +467,20 @@ export function startVault(canvas, { reducedMotion = false } = {}) {
   }
   inside.add(sequence(disc, { size: 0.045, rate: 0.03, base: new THREE.Color().setRGB(0.42, 0.27, 0.07), pulse: new THREE.Color().setRGB(1.9, 1.5, 0.8) }));
 
+  // my YouTube Silver Creator Award, hung in the middle of the disc; a sheen sweeps across it
+  const plaqueMat = new THREE.ShaderMaterial({
+    vertexShader: PLAQUE_VERT, fragmentShader: PLAQUE_FRAG,
+    uniforms: { uMap: { value: plaqueTexture() }, uTime: { value: 0 }, uHover: { value: 0 } },
+  });
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(PLAQUE.w, PLAQUE.h), plaqueMat);
+  plaque.position.set(0, discY, HALL.z1 + 0.2);
+  const plaqueBox = new THREE.Mesh(new THREE.BoxGeometry(PLAQUE.w + 0.06, PLAQUE.h + 0.06, 0.14), new THREE.MeshStandardMaterial({ color: '#07080a', roughness: 0.6 }));
+  plaqueBox.position.set(0, discY, HALL.z1 + 0.12);
+  inside.add(plaqueBox, plaque);
+  const plaqueLight = new THREE.PointLight('#dfe8ff', 1.2, 7, 2);
+  plaqueLight.position.set(0, discY, HALL.z1 + 1.4);
+  inside.add(plaqueLight);
+
   // racks of seed boxes, each glowing gold from inside
   const rackXs = [-4.6, -8.2, -11.8, 4.6, 8.2, 11.8];
   const rackZ0 = HALL.z0 - 3, rackZ1 = HALL.z0 - 26, levels = 6, slot = 0.68;
@@ -558,6 +644,21 @@ export function startVault(canvas, { reducedMotion = false } = {}) {
     const hit = ray.intersectObjects(cases, false)[0];
     return hit ? hit.object.userData.i : -1;
   }
+  let plaqueHover = false;
+  function pickPlaque(x, y) {
+    if (!inside.visible) return false;
+    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects([plaque, ...cases], false);
+    return hits.length > 0 && hits[0].object === plaque;
+  }
+  // just above the plaque, in CSS pixels (null when behind the camera)
+  function plaqueLabelAt() {
+    corner.set(0, plaque.position.y + PLAQUE.h / 2 + 0.12, plaque.position.z).project(camera);
+    if (corner.z > 1) return null;
+    return { x: (corner.x + 1) / 2 * innerWidth, y: (1 - corner.y) / 2 * innerHeight };
+  }
+
   // where to pin a case's label: just above its top edge, in CSS pixels (null when behind the camera)
   function caseLabelAt(i) {
     corner.set(caseX(i), CASE.y + CASE.h / 2 + 0.28, PLINTH_Z).project(camera);
@@ -591,6 +692,8 @@ export function startVault(canvas, { reducedMotion = false } = {}) {
     skyMat.uniforms.uTime.value = time;
     artMat.uniforms.uTime.value = time;
     for (const m of seqMats) m.uniforms.uTime.value = time;
+    plaqueMat.uniforms.uTime.value = time;
+    plaqueMat.uniforms.uHover.value += ((plaqueHover ? 1 : 0) - plaqueMat.uniforms.uHover.value) * (1 - Math.exp(-dt * 8));
     snowMat.uniforms.uTime.value = time;
     snowMat.uniforms.uCam.value.copy(camera.position);
     snowMat.uniforms.uOutside.value = out;
@@ -625,7 +728,10 @@ export function startVault(canvas, { reducedMotion = false } = {}) {
     caseRect,
     caseLabelAt,
     pickCase,
+    pickPlaque,
+    plaqueLabelAt,
     setHover(i) { hover = i; },
+    setPlaqueHover(on) { plaqueHover = on; },
     stop() { running = false; },
   };
 }
